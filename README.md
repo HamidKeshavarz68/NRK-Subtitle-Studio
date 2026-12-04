@@ -25,7 +25,6 @@ panel that:
 - [Install (unpacked)](#install-unpacked)
 - [Toolbar controls](#toolbar-controls)
 - [Scripts](#scripts)
-- [Samsung TV and Android apps](#samsung-tv-and-android-apps)
 - [Releasing to the Chrome Web Store](#releasing-to-the-chrome-web-store)
 - [How it works](#how-it-works)
 - [File layout](#file-layout)
@@ -117,11 +116,6 @@ bugs, issues and suggestions.
 > private key file is found inside the extension. Chrome ignores files and
 > folders whose names start with `.`, so the key never trips that warning.
 > Back this file up and reuse it for every build to keep a stable extension ID.
-
-## Samsung TV and Android apps
-
-The Samsung TV (Tizen) and Android apps now live in a separate private
-repository; this repository contains only the Chrome extension.
 
 ## Releasing to the Chrome Web Store
 

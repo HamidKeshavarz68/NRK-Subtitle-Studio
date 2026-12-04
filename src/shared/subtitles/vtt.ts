@@ -34,7 +34,7 @@ function timestampToSeconds(ts: string): number {
   const h = m[1] ? parseInt(m[1], 10) : 0;
   const min = parseInt(m[2], 10);
   const sec = parseInt(m[3], 10);
-  // Right-pad to milliseconds without String#padEnd (missing on older TV browsers).
+  // Right-pad to milliseconds without String#padEnd (missing on older browsers).
   const msRaw = m[4];
   const ms = parseInt(msRaw + "000".slice(msRaw.length), 10);
   return h * 3600 + min * 60 + sec + ms / 1000;
