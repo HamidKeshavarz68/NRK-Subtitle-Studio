@@ -25,8 +25,7 @@ panel that:
 - [Install (unpacked)](#install-unpacked)
 - [Toolbar controls](#toolbar-controls)
 - [Scripts](#scripts)
-- [Samsung TV app (Tizen)](#samsung-tv-app-tizen)
-- [Android app](#android-app)
+- [Samsung TV and Android apps](#samsung-tv-and-android-apps)
 - [Releasing to the Chrome Web Store](#releasing-to-the-chrome-web-store)
 - [How it works](#how-it-works)
 - [File layout](#file-layout)
@@ -111,11 +110,6 @@ bugs, issues and suggestions.
 | `npm run rebuild` | `clean` + `build`. |
 | `npm run package` | Rebuild and produce `build/nrk-subtitle-studio.zip` ready to upload to the Chrome Web Store. |
 | `npm run crx` | Rebuild and produce `build/nrk-subtitle-studio.crx` (auto-creates the signing key at `.crx-key/key.pem` on first run). |
-| `npm run build:tv` | Build the Samsung TV app into `build/tv/app/` (see [Samsung TV app](#samsung-tv-app-tizen)). |
-| `npm run watch:tv` | Rebuild the TV app on change. |
-| `npm run serve:tv` | Serve `build/tv/app/` on port 8787 for a desktop preview, plus an NRK/Google proxy the TV can use. |
-| `npm run package:tv` | Build, sign and package `build/tv/NRK-Subtitle-Studio-<version>.wgt` with the Tizen CLI. |
-| `npm run install:tv` | Package, then install and launch on the TV (`npm run install:tv -- --tv <TV-IP>`). |
 
 > The `.crx` signing key lives in `.crx-key/` (git-ignored), **not** under
 > `build/`. It is kept in a dot-prefixed folder on purpose: Chrome's
@@ -124,165 +118,10 @@ bugs, issues and suggestions.
 > folders whose names start with `.`, so the key never trips that warning.
 > Back this file up and reuse it for every build to keep a stable extension ID.
 
-## Samsung TV app (Tizen)
+## Samsung TV and Android apps
 
-`src/tv/` contains a standalone Samsung Smart TV app (Tizen 4.0 / 2018 models
-and newer) that brings the rolling, translated subtitle panel to the living
-room. It doesn't wrap tv.nrk.no; it talks to NRK's public API directly:
-
-- browse an NRK-style front page (hero carousel, promo banners, "Mest sett"
-  and themed rows), live channels and search, with the remote,
-- open a series, pick a season and an episode, and play it,
-- open a film or an episode to see its details first, then **▶ Watch**,
-- keep **favourite** series and films under **★ Favourites** in the menu: use
-  **☆ Add to favourites** on a series, film or episode page (favouriting an
-  episode saves its series) and **✕ Remove** to take one off the list,
-- read the subtitles in a **side panel** (2 past + 8 upcoming lines) or as a
-  **bottom caption**, in Norwegian, translated, or bilingual,
-- step line by line, repeat a line, and resume where you left off,
-- see what you have **watched or started**: a progress bar and a "✓ Watched"
-  badge on films and episodes, Continue / Watch again and Mark as watched on
-  the details page,
-- **auto pause** after every subtitle line (wait for OK, or resume after 2, 3
-  or 5 seconds), in Settings and the options strip,
-- **change the playback speed** (0.65×–1.4×) with natural-sounding voices that
-  stay in sync with the picture,
-- change speed, subtitle mode, layout and text size (24–84 px) while watching
-  from a slim options strip (pause, then **◀ ⚙ OK**) that keeps the subtitles readable,
-- read Persian, Arabic, Urdu, Sorani and Hebrew translations right to left,
-- choose how see-through the box behind bottom captions is (**Subtitle
-  background opacity** 0–100 %, in Settings and the options strip),
-- read tips and tricks under **? Guide** in the menu.
-
-Programmes are played with Samsung's AVPlay (NRK serves DASH to TVs and
-AES-128 HLS for live channels); a plain `<video>` element with the HLS stream
-is used as a fallback and in the desktop preview.
-
-Samsung TVs mute their own audio at any speed other than 1× (both AVPlay and
-`<video>`), so other speeds bring their own sound: the picture plays in a
-muted `<video>` at the chosen rate, while the app fetches NRK's separate DASH
-audio track, decodes it with Web Audio, time-stretches it with WSOLA (pitch
-preserved) and schedules it against the video clock (`src/tv/audio/`). Back at
-1× the player returns to AVPlay. Live channels always play at 1×.
-
-### Remote control
-
-| Key | Browsing | Player |
-| --- | --- | --- |
-| ◀ ▲ ▼ ▶ | Move focus | ◀ ▶ seek ±10 s (while paused: move between ⚙ and ▶) · ▲ ▼ previous / next subtitle line |
-| OK | Open | Play / pause |
-| OK on ⚙ (paused) | — | Options strip along the bottom edge (speed, auto pause, subtitles, layout, text size, background opacity, repeat line, start over); ◀ ▶ choose, ▲ ▼ or OK change, Back closes |
-| ▶❚❚ | — | Play / pause |
-| ⏪ ⏩ | — | Seek ±30 s |
-| Back | Back (press twice on the home screen to exit) | Close the options strip, or leave the player (Stop works too) |
-
-The colour keys aren't needed. On remotes that have them, they still work as
-shortcuts (red: display mode, green: layout, yellow: repeat line, blue: text
-size). Target language, display mode, layout and text size are also under
-**Settings** in the app.
-
-**Proxy server (optional).** NRK's API only allows browser requests from
-tv.nrk.no, but the packaged TV app is allowed to talk to NRK directly, so this
-setting is normally left empty (**Test connection** says "Connected directly
-to NRK"). If the TV can't reach NRK directly, or you're using the desktop
-preview, run `npm run serve:tv` on a computer on the same network and enter its
-address (e.g. `192.168.1.20:8787`) under **Settings → Proxy server**. It
-forwards the NRK and DeepL requests.
-
-**DeepL (optional).** Paste a DeepL API key under **Settings → DeepL API key**
-(free `:fx` and Pro keys both work) and press OK; **Test DeepL key** shows
-whether it works and how much of your quota is used. Subtitles are then
-translated with DeepL. With no key, a rejected key, a used-up quota, a target
-language DeepL doesn't support, or any other DeepL error, the app falls back to
-Google Translate and the subtitle panel header shows which one is in use
-(`· DeepL` / `· Google`).
-
-### Build and preview
-
-```powershell
-npm run build:tv   # → build/tv/app/ (config.xml, index.html, js/, css/, icon.png)
-npm run serve:tv   # → http://localhost:8787/ (1920×1080, keyboard: arrows, Enter, Esc, r/g/y/b)
-```
-
-### Install on your TV
-
-1. Install [Tizen Studio](https://developer.samsung.com/smarttv/develop/getting-started/setting-up-sdk/installing-tv-sdk.html)
-   with the **TV Extensions** and **Samsung Certificate Extension** packages
-   (Package Manager → Extension SDK).
-2. Enable **Developer Mode** on the TV: open **Apps**, press `1 2 3 4 5` on the
-   remote, switch Developer mode **On**, enter your PC's IP address, and
-   restart the TV.
-3. In Tizen Studio's **Certificate Manager**, create a **Samsung** certificate
-   profile (TV). Signing in with a Samsung account adds your TV's DUID to the
-   distributor certificate; connect to the TV first (step 4) so it is
-   detected. Mark the profile as active.
-4. With the TV and PC on the same network:
-
-   ```powershell
-   npm run install:tv -- --tv 192.168.1.50            # your TV's IP
-   npm run install:tv -- --tv 192.168.1.50 --profile MyTvProfile
-   ```
-
-   This builds, signs and packages the `.wgt`, runs `sdb connect`, installs
-   it and launches **NRK Subtitle Studio**. Set `TIZEN_STUDIO` if Tizen Studio
-   isn't in `C:\tizen-studio` or `~/tizen-studio`. `npm run package:tv` only
-   produces the signed `.wgt` (in `build/tv/`), which you can also install
-   from Tizen Studio's Device Manager.
-
-### Notes
-
-- Most NRK content is **only available in Norway**; elsewhere NRK returns a
-  "not available" message or the stream fails.
-- NRK's API only allows cross-origin requests from `tv.nrk.no`. Packaged TV
-  apps normally aren't subject to CORS. If yours is and lists don't load, run
-  `npm run serve:tv` on a computer on the same network and enter
-  `<computer-ip>:8787` under **Settings → Proxy server** in the app. The proxy
-  only forwards requests to `nrk.no`, `translate.googleapis.com` and DeepL's
-  API (the only host it forwards POSTs and the `Authorization` header to).
-- Live channels have no subtitle file, so the panel is hidden on live TV.
-- The app keeps your settings and resume positions in the TV's local storage.
-
-## Android app
-
-`android/` contains a native Android app for phones and tablets (Kotlin,
-Jetpack Compose, Media3 ExoPlayer) that mirrors the TV app:
-
-- **Front page** like the NRK app (swipeable hero, rows, banners), **Favourites**,
-  **Live TV**, **Search**, **Guide** and **Settings**: a bottom bar on phones, a
-  side rail on tablets,
-- series pages with seasons and episodes, details pages with Watch / Continue /
-  Watch again, **Mark as watched**, favourites and All episodes,
-- **watch progress**: a blue bar on started films and episodes, "✓ Watched" on
-  finished ones, and resume where you stopped,
-- the player: **tap the picture to pause / play**; the bar has ⚙,
-  play / pause, a seek bar and a **full-screen button** (the picture fills the
-  screen with subtitles as captions; phones turn sideways, tablets stay the way
-  they are held). The subtitle list sits beside the picture
-  (landscape) or below it (portrait), follows playback, and tapping a line
-  jumps to it. Bottom captions are available too, with adjustable background
-  opacity,
-- ⚙ opens the **Options panel** (a vertical card over the player): Speed,
-  Auto pause, Subtitles, Layout, Text size, Background opacity, Repeat line and
-  Start over,
-- **auto pause** after every subtitle line: wait for a tap, or resume after 2,
-  3 or 5 seconds,
-- **playback speed** 0.65×–1.4× with ExoPlayer's built-in time-stretching
-  (pitch preserved, in sync); no workarounds needed on Android,
-- translation with DeepL (optional API key) or Google Translate, right-to-left
-  display for Persian, Arabic, Urdu, Kurdish (Sorani) and Hebrew.
-
-### Build and run
-
-Requires JDK 17+ (21 recommended) and the Android SDK (`ANDROID_HOME` or
-`android/local.properties` with `sdk.dir=…`).
-
-```bash
-cd android
-./gradlew testDebugUnitTest assembleDebug   # unit tests + app/build/outputs/apk/debug/app-debug.apk
-./gradlew installDebug                      # install on a connected phone or running emulator
-```
-
-Or open `android/` in Android Studio and press Run. minSdk is 26 (Android 8).
+The Samsung TV (Tizen) and Android apps now live in a separate private
+repository; this repository contains only the Chrome extension.
 
 ## Releasing to the Chrome Web Store
 
@@ -429,15 +268,9 @@ NRK-Subtitle-Studio/
 ├── tsconfig.json
 ├── scripts/
 │   ├── build.mjs              esbuild bundler (one-off + --watch)
-│   ├── build-tv.mjs           Samsung TV app build / package / install
-│   ├── tv-server.mjs          TV preview server + NRK/Google/DeepL proxy
 │   └── pack-*.mjs             Chrome package builders
 ├── public/
 │   └── icons/                 Toolbar and web-store icons
-├── android/                   Android app (Kotlin, Compose, Media3)
-│   └── app/src/main/java/app/nrksubtitlestudio/
-│       ├── data/              NRK client, WebVTT, translation, settings/favourites/progress
-│       └── ui/                Home tabs, series/details pages, player, settings and guide
 └── src/
     ├── background/
     │   └── index.ts           Service worker and external API proxy
@@ -470,24 +303,11 @@ NRK-Subtitle-Studio/
     │   │   ├── messages.ts    Shared request/response contracts
     │   │   └── runtime.ts     Typed Chrome runtime boundary
     │   ├── subtitles/
-    │   │   └── vtt.ts         WebVTT parser (extension + TV app)
+    │   │   └── vtt.ts         WebVTT parser
     │   └── translation/
-    │       └── deepl.ts       DeepL request helpers (extension + TV app)
-    ├── styles/
-    │   └── overlay.css        Overlay styles
-    └── tv/                    Samsung Tizen TV app
-        ├── index.ts           Entry point
-        ├── app.ts / focus.ts / keys.ts  Screen stack, spatial navigation, remote keys
-        ├── nrk.ts / net.ts    NRK API client and fetch (with optional proxy)
-        ├── media.ts           AVPlay and <video> playback backends
-        ├── audio/             Slowed-playback sound: DASH/AAC demux, WSOLA, Web Audio sync
-        ├── translate.ts       Background subtitle translation (DeepL → Google fallback)
-        ├── favorites.ts       Favourite series and films (localStorage)
-        ├── progress.ts        Watch progress (resume, progress bars, Watched badges)
-        ├── screens/           Home (favourites, live, search, settings), frontpage,
-        │                      series, details (Watch / Favourite), guide, player
-        ├── static/            config.xml and index.html
-        └── styles.css         1920×1080 TV styles
+    │       └── deepl.ts       DeepL request helpers
+    └── styles/
+        └── overlay.css        Overlay styles
 ```
 
 The content entry point composes these domains. Shared extension contracts contain

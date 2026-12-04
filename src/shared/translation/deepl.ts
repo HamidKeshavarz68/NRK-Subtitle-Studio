@@ -1,5 +1,5 @@
 /**
- * DeepL API helpers shared by the extension's background worker and the TV app.
+ * DeepL API helpers used by the extension's background worker.
  * Requests are authenticated with the `Authorization: DeepL-Auth-Key` header.
  */
 
