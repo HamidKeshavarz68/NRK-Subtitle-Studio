@@ -1,5 +1,5 @@
 /**
- * Minimal WebVTT parsing shared by the Chrome extension and the Samsung TV app.
+ * Minimal WebVTT parsing used by the Chrome extension.
  */
 
 export interface SubtitleCue {

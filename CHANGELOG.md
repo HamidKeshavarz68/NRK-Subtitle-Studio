@@ -6,6 +6,13 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+### Removed
+
+- The Samsung TV (Tizen) app (`src/tv/`) and the Android app (`android/`),
+  with their `*:tv` npm scripts, build/preview scripts and CI step. They now
+  live in a separate private repository; this repository contains only the
+  Chrome extension.
+
 ## [0.7.2] - 2026-10-04
 
 ### Added

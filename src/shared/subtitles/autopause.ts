@@ -1,7 +1,6 @@
 /**
  * Auto pause: stop playback at the end of every subtitle line so it can be read
- * (and optionally carry on by itself after a few seconds). Shared by the Chrome
- * extension and the Samsung TV app; the Android app has a Kotlin port.
+ * (and optionally carry on by itself after a few seconds).
  *
  * The detector is fed the current time on every tick. It "arms" on the line
  * being played and fires once playback reaches that line's end. Seeks (and big
