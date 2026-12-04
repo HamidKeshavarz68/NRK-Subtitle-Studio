@@ -6,158 +6,36 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
-### Removed
-
-- The Samsung TV (Tizen) app (`src/tv/`) and the Android app (`android/`),
-  with their `*:tv` npm scripts, build/preview scripts and CI step. They now
-  live in a separate private repository; this repository contains only the
-  Chrome extension.
-
 ## [0.7.2] - 2026-10-04
 
 ### Added
 
-- **Auto pause** in the Chrome extension, the Samsung TV app and the Android
-  app: playback stops at the end of every subtitle line so there is time to
-  read it. Choose **After each line** (continue with play / OK / a tap) or
-  **resume after 2, 3 or 5 seconds**, in Settings (and in the TV and Android
-  options strip). Jumping back to a line (click / tap a line, ▲, Repeat line)
-  replays it and pauses after it again. The line-end detection is shared
-  (`src/shared/subtitles/autopause.ts`, with a Kotlin port on Android) and
-  polls the play head every 50 ms, so it stops just before the next line
-  starts.
-
-### Changed
-
-- Android: the player's ⚙ options are now a larger, vertical **Options panel**
-  (one row per setting, tap outside to close) instead of a narrow strip that
-  scrolled sideways.
-
-### Fixed
-
-- Android: the full-screen button misbehaved on tablets, because Android
-  letterboxes or ignores orientation requests on large screens. Full screen now
-  only turns phones sideways; on tablets it fills the screen the way the tablet
-  is held.
-- Samsung TV: AVPlay's play position is read directly while playing (it was
-  only updated a few times a second), so line-based features react on time.
+- **Auto pause**: playback stops at the end of every subtitle line so there is
+  time to read it. Choose **After each line** (continue with play) or
+  **resume after 2, 3 or 5 seconds**, in Settings. Jumping back to a line
+  (click a line) replays it and pauses after it again. The line-end detection
+  lives in `src/shared/subtitles/autopause.ts` and polls the play head every
+  50 ms, so it stops just before the next line starts.
 
 ## [0.7.1] - 2026-10-04
 
-### Added
-
-- **Android app** (`android/`): a Kotlin / Jetpack Compose / Media3 app for
-  phones and tablets that mirrors the TV app: NRK-style front page,
-  favourites, live TV, search, series and details pages, watch progress, the
-  rolling translated subtitle panel or bottom captions, the ⚙ options strip,
-  DeepL / Google translation, right-to-left languages and playback speed
-  0.65×–1.4× via ExoPlayer's pitch-preserving time-stretching. Tap the picture
-  to pause / play; the full-screen button turns the picture sideways and fills
-  the screen.
-
-- **Watch progress in the Samsung TV app.** Films and episodes show a blue
-  progress bar when partly watched and a "✓ Watched" badge when finished
-  (95 % watched, or less than a minute left of a longer programme). The details
-  page shows "23 min left" / "Watched", offers Continue or Watch again, and has
-  Mark as watched / not watched. Existing resume positions are migrated.
-- **Subtitle background opacity** (TV and Android), in Settings and in the
-  player's options strip: 0 %, 15 %, 30 %, 45 %, 60 %, 75 % (default), 80 %,
-  85 %, 90 % or 100 % for the box behind captions drawn over the picture. At 30 % or less
-  the text gets an outline so it stays readable.
-
-### Added
-
-- **Playback speed in the Samsung TV app** (0.65×, 0.7×, 0.75×, 0.8×, 0.85×,
-  0.9×, 0.95×, 1×, 1.05×, 1.1×, 1.2×, 1.3×, 1.4×) with sound. Samsung TVs mute their own audio at any rate but 1×, so the
-  picture plays in a muted `<video>` while the app decodes NRK's DASH audio
-  track itself, time-stretches it with WSOLA (voices keep their pitch) and keeps
-  it in sync with the video clock through Web Audio. At 1× the player goes
-  back to AVPlay. Set it with **Speed** in the options strip or under
-  **Settings → Playback speed**; the player bar shows the speed when it isn't 1×.
-  If a programme's audio track can't be used, the player says so and stays at 1×.
-
 ### Changed
 
-- TV player: the options strip now opens from a **⚙ icon** next to play/pause
-  instead of by holding OK, which could open it by accident on pause. While
-  paused, ◀ ▶ move between ⚙ and ▶; while playing they still seek.
 - DeepL is now used for Persian, Urdu, Hindi, Azerbaijani, Tagalog,
   Vietnamese, Thai, Hebrew and Kurdish (Sorani and Kurmanji); these used to
   fall back to Google Translate with "language not supported by DeepL".
 
 ## [0.7.0] - 2026-10-03
 
-### Added
-
-- **DeepL in the Samsung TV app.** Settings has a new **DeepL API key** field
-  and a **Test DeepL key** button that checks the key and shows quota usage.
-  With a working key, subtitles are translated with DeepL. With no key, a
-  rejected key, a used-up quota, an unsupported target language or any other
-  DeepL error, the app falls back to Google Translate and shows a short notice.
-  The subtitle panel header shows which translator is in use.
-- **Favourites in the Samsung TV app.** A new **★ Favourites** item in the left
-  menu lists saved series and films, newest first, each with a **✕ Remove**
-  button. Series pages, films and episodes have a **☆ Add to favourites**
-  button. Favouriting an episode saves its series, not the single episode.
-  Favourites are stored on the TV (`nss.tv.favorites` in localStorage).
-- **TV details page.** Films and episodes now open a short details page before
-  playback (title, duration, age rating and description), with **▶ Watch**,
-  the favourite button and, for episodes, **☰ All episodes**. The front-page
-  hero's **Watch** button still starts playback directly.
-- **TV options strip.** Holding OK in the player opens a slim one-line strip
-  along the bottom edge with Subtitles, Layout, Text size, Repeat line and
-  Start over. ◀ ▶ choose, ▲ ▼ or OK change, Back closes. Playback doesn't stop,
-  and the strip closes by itself after 8 seconds.
-- **TV Guide.** A new **? Guide** item in the left menu with tips and tricks
-  for navigation, favourites, playback, subtitles and translation.
-- **Right-to-left subtitles on the TV.** Persian, Arabic, Urdu, Sorani and
-  Hebrew translations are laid out right to left.
-- TV subtitle sizes now go up to 84 px (24–84 px). With large text, the side
-  panel slides so the current line stays in view.
-- TV Settings explains the Proxy server field.
-
 ### Changed
 
-- TV player: OK toggles play/pause without opening any window; hold OK for
-  the options. The colour keys are no longer needed; where they work they
-  remain shortcuts.
-
-- DeepL request helpers moved to `src/shared/translation/deepl.ts` and are
-  shared by the extension's service worker and the TV app.
-- `npm run serve:tv`'s proxy also forwards DeepL API requests, including POST
-  and the `Authorization` header, which it forwards to DeepL only.
-- TV player: the playback bar is now a thin strip at the very bottom of the
-  screen, and the colour-key hints under it are gone.
-- TV front page redesigned to look like the NRK TV app:
-  - A full-width hero carousel with show logos, taglines, a **Watch** button
-    and dots. It rotates by itself or with Left/Right.
-  - Rows snap to the top as you move through them.
-  - Promo banners.
-  - Portrait rows, plus a ranked "Mest sett" row with large numbers.
-  - Episode cards show the duration and a short description.
-  - Row titles no longer include NRK's "Logg deg på…" login prompts.
-- `src/tv/screens/frontpage.ts` holds the new front page.
-
-### Fixed
-
-- TV Settings: the result of **Test connection** and the text below it can now be scrolled into view.
+- DeepL request helpers moved to `src/shared/translation/deepl.ts`.
 
 ## [0.6.0] - 2026-10-03
 
-### Added
-
-- **Samsung TV app (Tizen).** A standalone `.wgt` app for Samsung Smart TVs
-  (2018+) under `src/tv/`: browse, search and play NRK TV with the remote, and
-  follow the subtitles in a rolling side panel or bottom caption, in Norwegian,
-  translated or bilingual. Color keys switch display mode, layout and text
-  size; ▲/▼ step between subtitle lines. Playback uses Samsung AVPlay with an
-  HTML5 video fallback. New scripts: `build:tv`, `watch:tv`, `serve:tv`,
-  `package:tv` and `install:tv`.
-
 ### Changed
 
-- The WebVTT parser moved to `src/shared/subtitles/vtt.ts` and is shared by the
-  extension and the TV app.
+- The WebVTT parser moved to `src/shared/subtitles/vtt.ts`.
 
 ## [0.5.2] - 2026-08-25
 
